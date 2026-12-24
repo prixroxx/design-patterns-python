@@ -13,6 +13,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 5 | Factory Method and Abstract Factory | `factory/` | [Factory Method and Abstract Factory, or how to build parts that belong together](https://prashantupadhyay.com/blog/factory-patterns-python/) |
 | 6 | Chain of Responsibility | `chain_of_responsibility/` | [Chain of Responsibility, or how to stop a message without knowing who will](https://prashantupadhyay.com/blog/chain-of-responsibility-python/) |
 | 7 | Command | `command/` | [Command, or how to make an agent's tool calls things you can hold](https://prashantupadhyay.com/blog/command-pattern-python/) |
+| 8 | Template Method | `template_method/` | [Template Method, or how to keep the steps fixed and the scoring yours](https://prashantupadhyay.com/blog/template-method-pattern-python/) |
 
 ## Run it
 
@@ -26,8 +27,9 @@ python -m adapter.demo         # three provider SDKs behind one interface, with 
 python -m factory.demo         # one assistant, four families of parts, three bugs
 python -m chain_of_responsibility.demo   # four support messages through a chain of guardrails
 python -m command.demo         # an agent's tool calls as commands: approve, retry, roll back, undo, replay
+python -m template_method.demo # three evals on one harness, the old scripts, then scoring two ways
 python -m pip install pytest   # once
-python -m pytest -q            # 438 tests
+python -m pytest -q            # 513 tests
 ```
 
 ## Part 1: Strategy
@@ -162,3 +164,25 @@ in this order:
 7. `tests/test_command.py`: one contract run against every command (undo puts things back,
    retry-safe means twice is once), the policy, plans, retries, rollback, the journal, and the
    characterisation tests that found three bugs in `before.py`.
+
+## Part 8: Template Method
+
+An evaluation harness for the support bot: the steps of an eval run (render the prompt, call the
+model with fixed settings, parse, score, aggregate) live in one base class, and each eval fills in
+only what differs. Then the same skeleton with the scoring passed in, for when that's the better fit.
+Read the files in this order:
+
+1. `template_method/classic.py`: the textbook version, a science morning that always goes question,
+   guess, set up, watch, why, tidy up.
+2. `template_method/before.py`: three copy-pasted eval scripts that have drifted apart, with three bugs.
+3. `template_method/models.py`: `Case`, and `FakeModel`, which records every call and gets less
+   predictable when you turn the temperature up.
+4. `template_method/harness.py`: `EvalHarness`, whose `run` is the template method: fixed steps,
+   two primitive operations (`render`, `score`), hooks (`parse`, `passes`, `aggregate`, `before_run`,
+   `on_result`, `after_run`), and a guard that stops a subclass overriding `run`.
+5. `template_method/evals.py`: `ExactMatchQA`, `JsonExtraction` and `SummaryCoverage`.
+6. `template_method/composed.py`: scorers as strategies (`exact`, `key_points`, `fields`, `Judge`),
+   `ScoredEval` and `evaluate()`: Template Method for the skeleton, Strategy for the scoring.
+7. `template_method/demo.py`: an end-to-end run, the old scripts on the same data, and one set scored two ways.
+8. `tests/test_template_method.py`: one contract for every eval, a spy that records the order of the
+   steps, the skeleton's rules, and the characterisation tests that found three bugs in `before.py`.

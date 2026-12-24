@@ -15,6 +15,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 7 | Command | `command/` | [Command, or how to make an agent's tool calls things you can hold](https://prashantupadhyay.com/blog/command-pattern-python/) |
 | 8 | Template Method | `template_method/` | [Template Method, or how to keep the steps fixed and the scoring yours](https://prashantupadhyay.com/blog/template-method-pattern-python/) |
 | 9 | State | `state/` | [State, or how to stop a cancelled agent run from refunding anyone](https://prashantupadhyay.com/blog/state-pattern-python/) |
+| 10 | Composite | `composite/` | [Composite, or how to treat a team of agents like a single tool](https://prashantupadhyay.com/blog/composite-pattern-python/) |
 
 ## Run it
 
@@ -30,8 +31,9 @@ python -m chain_of_responsibility.demo   # four support messages through a chain
 python -m command.demo         # an agent's tool calls as commands: approve, retry, roll back, undo, replay
 python -m template_method.demo # three evals on one harness, the old scripts, then scoring two ways
 python -m state.demo           # an agent run's lifecycle: five stories, a late yes refused, a restart
+python -m composite.demo       # a lesson-planning team of agents and tools, run, priced and listed as one
 python -m pip install pytest   # once
-python -m pytest -q            # 607 tests
+python -m pytest -q            # 670 tests
 ```
 
 ## Part 1: Strategy
@@ -211,3 +213,22 @@ never stops can't sneak through. Read the files in this order:
    and a restart in the middle of one.
 9. `tests/test_state.py`: every state against every event, the table checked against the classes,
    each state's rules, snapshots, and the characterisation tests that found three bugs in `before.py`.
+
+## Part 10: Composite
+
+A homeschool lesson planner made of agents, sub-agents and tools, which runs, prices and lists itself
+as one thing: a parent agent calls a whole team exactly as it calls a tool. Read the files in this order:
+
+1. `composite/classic.py`: the textbook version, a 3D printing kit made of parts and sub-assemblies.
+2. `composite/before.py`: an orchestrator with an isinstance ladder per operation, and three bugs.
+3. `composite/parts.py`: `Spec` (what a parent sees), `Usage` and `Result` (what comes back, for the whole
+   subtree), `Budget` and `Context` (what's passed down), and `Component`, the one interface.
+4. `composite/tools.py`: `Tool`, the leaf, which reads its `Spec` off a plain function.
+5. `composite/agents.py`: `Composite` (children, no twins, no loops), `Agent` (a model in a loop that is also
+   a tool to its parent), `Parallel` (no model, every child, one join), and `ScriptedPlanner`.
+6. `composite/tree.py`: operations over any tree, written once: `render`, `inventory` (by path), `find`,
+   `validate` and `rollup`.
+7. `composite/lesson.py`: the team, its tools and the scripts its pretend models follow.
+8. `composite/demo.py`: an end-to-end run, the same team in `before.py`, and a budget that runs out four levels down.
+9. `tests/test_composite.py`: one contract for every kind of node, roll-up and budget tests, a new kind of
+   node that needs no change to `tree.py`, and the characterisation tests that found three bugs in `before.py`.

@@ -9,6 +9,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 1 | Strategy | `strategy/` | [Strategy, or how to stop writing `elif mode ==`](https://prashantupadhyay.com/blog/strategy-pattern-python/) |
 | 2 | Observer | `observer/` | [Observer, or how to let an agent talk without knowing who listens](https://prashantupadhyay.com/blog/observer-pattern-python/) |
 | 3 | Decorator | `decorator/` | [Decorator, or how to add retries, caching and tracing without touching the client](https://prashantupadhyay.com/blog/decorator-pattern-python/) |
+| 4 | Adapter | `adapter/` | [Adapter, or how to put three model providers behind one interface](https://prashantupadhyay.com/blog/adapter-pattern-python/) |
 
 ## Run it
 
@@ -18,8 +19,9 @@ cd design-patterns-python
 python -m strategy.demo        # compares four chunking strategies on one question
 python -m observer.demo        # one agent run, four observers, then a budget stop
 python -m decorator.demo       # one LLM client in three layers, in two orders
+python -m adapter.demo         # three provider SDKs behind one interface, with part 3's layers on top
 python -m pip install pytest   # once
-python -m pytest -q            # 152 tests
+python -m pytest -q            # 232 tests
 ```
 
 ## Part 1: Strategy
@@ -70,3 +72,22 @@ what changes when you change the order. Read the files in this order:
 8. `tests/test_decorator.py`: one contract run against every stack, each layer's rules, the
    forwarding trap, what order changes, and the characterisation tests that found two bugs in
    `before.py`.
+
+## Part 4: Adapter
+
+Three model SDKs with three different APIs, behind the `LLMClient` interface from part 3, so
+every decorator from part 3 works on all of them. Read the files in this order:
+
+1. `adapter/classic.py`: the textbook version, a kid's turtle programs driving a robot kit that
+   counts wheel steps and quarter turns (object adapter and class adapter).
+2. `adapter/vendors.py`: the adaptees, three fake SDKs shaped like Chat Completions, Messages and
+   Generate Content, each with its own requests, replies and exceptions.
+3. `adapter/before.py`: one function with a branch per provider.
+4. `adapter/adapters.py`: `ChatCompletionsAdapter`, `MessagesAdapter`, `GenerateContentAdapter`,
+   the shared error table (`classify`), `AdaptedResponse`, `Blocked` and `AuthError`.
+5. `adapter/functional.py`: function adapters, both ways (`FunctionClient` and `as_function`).
+6. `adapter/demo.py`: an end-to-end run, including one bad moment per provider retried by part 3's
+   `Retrying`.
+7. `tests/test_adapter.py`: one contract run against every adapter, each adapter's translation of
+   requests, replies and errors, the stack from part 3 on top, and the characterisation tests that
+   found two bugs in `before.py`.

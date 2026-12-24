@@ -12,6 +12,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 4 | Adapter | `adapter/` | [Adapter, or how to put three model providers behind one interface](https://prashantupadhyay.com/blog/adapter-pattern-python/) |
 | 5 | Factory Method and Abstract Factory | `factory/` | [Factory Method and Abstract Factory, or how to build parts that belong together](https://prashantupadhyay.com/blog/factory-patterns-python/) |
 | 6 | Chain of Responsibility | `chain_of_responsibility/` | [Chain of Responsibility, or how to stop a message without knowing who will](https://prashantupadhyay.com/blog/chain-of-responsibility-python/) |
+| 7 | Command | `command/` | [Command, or how to make an agent's tool calls things you can hold](https://prashantupadhyay.com/blog/command-pattern-python/) |
 
 ## Run it
 
@@ -24,8 +25,9 @@ python -m decorator.demo       # one LLM client in three layers, in two orders
 python -m adapter.demo         # three provider SDKs behind one interface, with part 3's layers on top
 python -m factory.demo         # one assistant, four families of parts, three bugs
 python -m chain_of_responsibility.demo   # four support messages through a chain of guardrails
+python -m command.demo         # an agent's tool calls as commands: approve, retry, roll back, undo, replay
 python -m pip install pytest   # once
-python -m pytest -q            # 354 tests
+python -m pytest -q            # 438 tests
 ```
 
 ## Part 1: Strategy
@@ -137,3 +139,26 @@ Input guardrails for a support bot as a line of small handlers: each one passes 
 9. `tests/test_chain_of_responsibility.py`: one contract for every guard, a spy at the end of the
    chain, tests that pin the order and the failure policy, and the characterisation tests that found
    three bugs in `before.py`.
+
+## Part 7: Command
+
+An agent's tool calls as command objects: requests you can preview, queue until a person says yes,
+retry without paying twice, roll back when a plan fails halfway, undo, log and replay. Read the files
+in this order:
+
+1. `command/classic.py`: the textbook version, a rangoli on a dot grid with undo, redo and a
+   five-dot flower macro.
+2. `command/before.py`: the tool-calling loop we start from: `getattr`, a retry loop and a `dry_run`
+   flag every tool has to remember, with three bugs.
+3. `command/shop.py`: the receiver, a small workshop with orders, stock, tickets, an outbox and a
+   payment gateway that honours idempotency keys and can be told to time out after paying.
+4. `command/commands.py`: `Command` (frozen dataclasses with an id that doubles as the idempotency
+   key), the six tools, `Done` receipts with mementos for undo, the tool schemas generated from the
+   classes, and `from_tool_call`, which checks a model's tool call before it becomes a command.
+5. `command/runner.py`: the invoker: `Policy` (auto, ask a person, or deny), `check_plan` (steps that
+   can't be undone go last), `Runner` (queue, approval, retries, rollback, undo) and `Journal` (JSONL,
+   `committed` and `replay`).
+6. `command/demo.py`: an end-to-end run, with the same tool calls through `before.py` for comparison.
+7. `tests/test_command.py`: one contract run against every command (undo puts things back,
+   retry-safe means twice is once), the policy, plans, retries, rollback, the journal, and the
+   characterisation tests that found three bugs in `before.py`.

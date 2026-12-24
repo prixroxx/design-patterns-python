@@ -16,6 +16,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 8 | Template Method | `template_method/` | [Template Method, or how to keep the steps fixed and the scoring yours](https://prashantupadhyay.com/blog/template-method-pattern-python/) |
 | 9 | State | `state/` | [State, or how to stop a cancelled agent run from refunding anyone](https://prashantupadhyay.com/blog/state-pattern-python/) |
 | 10 | Composite | `composite/` | [Composite, or how to treat a team of agents like a single tool](https://prashantupadhyay.com/blog/composite-pattern-python/) |
+| 11 | Facade and Proxy | `facade_proxy/` | [Facade and Proxy, or how to put one object in front of a lot of trouble](https://prashantupadhyay.com/blog/facade-and-proxy-python/) |
 
 ## Run it
 
@@ -32,8 +33,9 @@ python -m command.demo         # an agent's tool calls as commands: approve, ret
 python -m template_method.demo # three evals on one harness, the old scripts, then scoring two ways
 python -m state.demo           # an agent run's lifecycle: five stories, a late yes refused, a restart
 python -m composite.demo       # a lesson-planning team of agents and tools, run, priced and listed as one
+python -m facade_proxy.demo    # one-call RAG answers, a lazy, rate-limited model, and a burst of eight
 python -m pip install pytest   # once
-python -m pytest -q            # 670 tests
+python -m pytest -q            # 740 tests
 ```
 
 ## Part 1: Strategy
@@ -232,3 +234,25 @@ as one thing: a parent agent calls a whole team exactly as it calls a tool. Read
 8. `composite/demo.py`: an end-to-end run, the same team in `before.py`, and a budget that runs out four levels down.
 9. `tests/test_composite.py`: one contract for every kind of node, roll-up and budget tests, a new kind of
    node that needs no change to `tree.py`, and the characterisation tests that found three bugs in `before.py`.
+
+## Part 11: Facade and Proxy
+
+A support bot's retrieval-augmented answers behind one call (the facade), and its model behind a
+stand-in that makes it on first use and keeps the whole process under the provider's rate limit
+(the proxy). Read the files in this order:
+
+1. `facade_proxy/classic.py`: the textbook versions, a 3D printer's print button and Dad's TV remote.
+2. `facade_proxy/before.py`: two entry points that each wire up retrieval by hand, with three bugs.
+3. `facade_proxy/parts.py`: the subsystem: chunker, `HashEmbedder`, `MemoryStore` (with a metadata
+   filter), `KeywordReranker`, `PromptBuilder`, `cited()` and the `Model` protocol.
+4. `facade_proxy/provider.py`: a `FakeClock`, and a provider that is slow to start and allows five
+   requests in any second.
+5. `facade_proxy/facade.py`: `RagService`, with `ask(question, *, tenant)`, `retrieve()` and `add()`,
+   and `build()`, the one place the parts are chosen.
+6. `facade_proxy/proxy.py`: `TokenBucket` and `ModelProxy`: lazy, thread-safe creation of the real
+   model, and waiting or raising when the bucket is empty.
+7. `facade_proxy/pythonic.py`: a generic `__getattr__` proxy, the dunder trap, and `cached_property`.
+8. `facade_proxy/demo.py`: an end-to-end run, then the same burst through `before.py`.
+9. `tests/test_facade_proxy.py`: the facade's tenant guarantee, substitutability of the proxy,
+   a threaded test that the model is made once, bucket sizing against the provider's limit, and the
+   characterisation tests that found three bugs in `before.py`.

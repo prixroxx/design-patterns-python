@@ -10,6 +10,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 2 | Observer | `observer/` | [Observer, or how to let an agent talk without knowing who listens](https://prashantupadhyay.com/blog/observer-pattern-python/) |
 | 3 | Decorator | `decorator/` | [Decorator, or how to add retries, caching and tracing without touching the client](https://prashantupadhyay.com/blog/decorator-pattern-python/) |
 | 4 | Adapter | `adapter/` | [Adapter, or how to put three model providers behind one interface](https://prashantupadhyay.com/blog/adapter-pattern-python/) |
+| 5 | Factory Method and Abstract Factory | `factory/` | [Factory Method and Abstract Factory, or how to build parts that belong together](https://prashantupadhyay.com/blog/factory-patterns-python/) |
 
 ## Run it
 
@@ -20,8 +21,9 @@ python -m strategy.demo        # compares four chunking strategies on one questi
 python -m observer.demo        # one agent run, four observers, then a budget stop
 python -m decorator.demo       # one LLM client in three layers, in two orders
 python -m adapter.demo         # three provider SDKs behind one interface, with part 3's layers on top
+python -m factory.demo         # one assistant, four families of parts, three bugs
 python -m pip install pytest   # once
-python -m pytest -q            # 232 tests
+python -m pytest -q            # 278 tests
 ```
 
 ## Part 1: Strategy
@@ -91,3 +93,25 @@ every decorator from part 3 works on all of them. Read the files in this order:
 7. `tests/test_adapter.py`: one contract run against every adapter, each adapter's translation of
    requests, replies and errors, the stack from part 3 on top, and the characterisation tests that
    found two bugs in `before.py`.
+
+## Part 5: Factory Method and Abstract Factory
+
+One RAG assistant, and the matched sets of parts (chat model, embedder, vector store, reranker) it
+runs on in tests, on a laptop, in staging and in production. Read the files in this order:
+
+1. `factory/classic.py`: the textbook versions, a toy workshop (Factory Method) and themed learning
+   kits (Abstract Factory).
+2. `factory/before.py`: three helpers that each pick a part from the environment, and disagree.
+3. `factory/parts.py`: the products: `ChatModel`, `Embedder`, `VectorStore`, `Reranker`, a `Space`
+   that says which model made a vector, fakes of each, and a `FakeCloud`.
+4. `factory/rag.py`: the code that uses the parts, and the `Assistant`.
+5. `factory/app.py`: Factory Method: `RagApp` leaves "which class?" to its subclasses, and the
+   `__init__` trap.
+6. `factory/settings.py`: configuration read once, with a classmethod factory, `Settings.from_env`.
+7. `factory/stacks.py`: Abstract Factory: `StackFactory`, four families, a registry, and the check
+   that a stack's parts belong together.
+8. `factory/pythonic.py`: the same ideas with functions, and registering with `__init_subclass__`.
+9. `factory/demo.py`: an end-to-end run.
+10. `tests/test_factory.py`: one contract run against every family, the registry's rules, the
+    `__init__` trap, and the characterisation tests that found two bugs in `before.py` (and a
+    third, quieter one).

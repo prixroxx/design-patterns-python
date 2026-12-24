@@ -11,6 +11,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 3 | Decorator | `decorator/` | [Decorator, or how to add retries, caching and tracing without touching the client](https://prashantupadhyay.com/blog/decorator-pattern-python/) |
 | 4 | Adapter | `adapter/` | [Adapter, or how to put three model providers behind one interface](https://prashantupadhyay.com/blog/adapter-pattern-python/) |
 | 5 | Factory Method and Abstract Factory | `factory/` | [Factory Method and Abstract Factory, or how to build parts that belong together](https://prashantupadhyay.com/blog/factory-patterns-python/) |
+| 6 | Chain of Responsibility | `chain_of_responsibility/` | [Chain of Responsibility, or how to stop a message without knowing who will](https://prashantupadhyay.com/blog/chain-of-responsibility-python/) |
 
 ## Run it
 
@@ -22,8 +23,9 @@ python -m observer.demo        # one agent run, four observers, then a budget st
 python -m decorator.demo       # one LLM client in three layers, in two orders
 python -m adapter.demo         # three provider SDKs behind one interface, with part 3's layers on top
 python -m factory.demo         # one assistant, four families of parts, three bugs
+python -m chain_of_responsibility.demo   # four support messages through a chain of guardrails
 python -m pip install pytest   # once
-python -m pytest -q            # 278 tests
+python -m pytest -q            # 354 tests
 ```
 
 ## Part 1: Strategy
@@ -115,3 +117,23 @@ runs on in tests, on a laptop, in staging and in production. Read the files in t
 10. `tests/test_factory.py`: one contract run against every family, the registry's rules, the
     `__init__` trap, and the characterisation tests that found two bugs in `before.py` (and a
     third, quieter one).
+
+## Part 6: Chain of Responsibility
+
+Input guardrails for a support bot as a line of small handlers: each one passes a message on
+(changed or not) or stops it there with a decision. Read the files in this order:
+
+1. `chain_of_responsibility/classic.py`: the textbook version, a four-year-old's question passed
+   along until someone can answer it.
+2. `chain_of_responsibility/before.py`: every guardrail in one function, with three bugs.
+3. `chain_of_responsibility/turns.py`: `Turn` (what travels down), `Action` and `Decision` (what comes back).
+4. `chain_of_responsibility/checks.py`: plain functions for finding PII and scoring prompt injection.
+5. `chain_of_responsibility/guards.py`: `Guard` (the handler base, with a fail-closed or fail-open
+   policy), `LengthLimit`, `PIIScrub`, `InjectionCheck`, `TopicPolicy`, and `Audit`, which works on the way back.
+6. `chain_of_responsibility/chain.py`: `link()`, `build()` from config, and `run_list()`, the same
+   chain as a plain list and a loop.
+7. `chain_of_responsibility/assistant.py`: the app: input chain, model, output chain, hand-offs to a person.
+8. `chain_of_responsibility/demo.py`: an end-to-end run, and what happens when a guard breaks.
+9. `tests/test_chain_of_responsibility.py`: one contract for every guard, a spy at the end of the
+   chain, tests that pin the order and the failure policy, and the characterisation tests that found
+   three bugs in `before.py`.

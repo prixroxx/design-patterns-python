@@ -18,6 +18,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 10 | Composite | `composite/` | [Composite, or how to treat a team of agents like a single tool](https://prashantupadhyay.com/blog/composite-pattern-python/) |
 | 11 | Facade and Proxy | `facade_proxy/` | [Facade and Proxy, or how to put one object in front of a lot of trouble](https://prashantupadhyay.com/blog/facade-and-proxy-python/) |
 | 12 | Builder | `builder/` | [Builder, or how to stop passing fourteen arguments in the right order](https://prashantupadhyay.com/blog/builder-pattern-python/) |
+| 13 | Singleton | `singleton/` | [Singleton, or why you mostly don't want one](https://prashantupadhyay.com/blog/singleton-pattern-python/) |
 
 ## Run it
 
@@ -36,8 +37,9 @@ python -m state.demo           # an agent run's lifecycle: five stories, a late 
 python -m composite.demo       # a lesson-planning team of agents and tools, run, priced and listed as one
 python -m facade_proxy.demo    # one-call RAG answers, a lazy, rate-limited model, and a burst of eight
 python -m builder.demo         # chat requests built step by step and checked once, a prompt trimmed to a budget
+python -m singleton.demo       # five singleton bugs (keys, races, leaks, fork, event loops), then the fixes
 python -m pip install pytest   # once
-python -m pytest -q            # 859 tests
+python -m pytest -q            # 949 tests
 ```
 
 ## Part 1: Strategy
@@ -281,3 +283,27 @@ budget. Read the files in this order:
 10. `tests/test_builder.py`: steps and combinations, "anything the provider would refuse, `build()`
     refuses first", copies and the shared-builder trap, the trimming order, and the
     characterisation tests that found four bugs in `before.py`.
+## Part 13: Singleton
+
+Why you mostly don't want a Singleton in Python, and what to use instead. A multi-tenant support
+assistant built on four singletons, the five bugs they cause, and the same assistant with settings
+as a value, a composition root, contextvars and a lifespan. Read the files in this order:
+
+1. `singleton/classic.py`: the textbook shapes with the house's one print queue: `__new__` (and the
+   `__init__` trap), a metaclass, a class decorator, and Borg.
+2. `singleton/provider.py`: fakes for what the singletons hold: a provider that bills by API key, a
+   client per key, a connection pool that remembers its process, an embedder.
+3. `singleton/before.py`: the assistant on singletons, with five bugs: the second tenant billed to
+   the first tenant's key, a racy lazy start that makes eight clients, state that leaks between
+   tests, a pool shared across a fork, and an async client bound to a closed event loop.
+4. `singleton/settings.py`: settings as a frozen dataclass built from a mapping.
+5. `singleton/factories.py`: the module as the singleton, `functools.cache` factories (and why
+   they can run twice), and `once`, which can't.
+6. `singleton/container.py`: a composition root, `build_app()`, with one client per tenant.
+7. `singleton/scope.py`: per-request scope with `contextvars`, next to the global that mixes requests up.
+8. `singleton/lifespan.py`: async clients opened and closed with the event loop's lifespan.
+9. `singleton/fine.py`: the single instances that are fine: loggers, a sentinel, a fork-aware
+   process-wide budget, and `PerProcess`.
+10. `singleton/demo.py`: an end-to-end run, bugs first, then fixes.
+11. `tests/test_singleton.py`: the classic shapes' quirks, characterisation tests for the five bugs,
+    threaded and forked tests for the fixes, and an autouse fixture that leaves no singleton behind.

@@ -14,6 +14,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 6 | Chain of Responsibility | `chain_of_responsibility/` | [Chain of Responsibility, or how to stop a message without knowing who will](https://prashantupadhyay.com/blog/chain-of-responsibility-python/) |
 | 7 | Command | `command/` | [Command, or how to make an agent's tool calls things you can hold](https://prashantupadhyay.com/blog/command-pattern-python/) |
 | 8 | Template Method | `template_method/` | [Template Method, or how to keep the steps fixed and the scoring yours](https://prashantupadhyay.com/blog/template-method-pattern-python/) |
+| 9 | State | `state/` | [State, or how to stop a cancelled agent run from refunding anyone](https://prashantupadhyay.com/blog/state-pattern-python/) |
 
 ## Run it
 
@@ -28,8 +29,9 @@ python -m factory.demo         # one assistant, four families of parts, three bu
 python -m chain_of_responsibility.demo   # four support messages through a chain of guardrails
 python -m command.demo         # an agent's tool calls as commands: approve, retry, roll back, undo, replay
 python -m template_method.demo # three evals on one harness, the old scripts, then scoring two ways
+python -m state.demo           # an agent run's lifecycle: five stories, a late yes refused, a restart
 python -m pip install pytest   # once
-python -m pytest -q            # 513 tests
+python -m pytest -q            # 607 tests
 ```
 
 ## Part 1: Strategy
@@ -186,3 +188,26 @@ Read the files in this order:
 7. `template_method/demo.py`: an end-to-end run, the old scripts on the same data, and one set scored two ways.
 8. `tests/test_template_method.py`: one contract for every eval, a spy that records the order of the
    steps, the skeleton's rules, and the characterisation tests that found three bugs in `before.py`.
+
+## Part 9: State
+
+An agent run's lifecycle (planning, acting, waiting for a human, done) as state objects. Each state
+decides which events it takes and what comes next, so a late approval, a stale flag or a planner that
+never stops can't sneak through. Read the files in this order:
+
+1. `state/classic.py`: the textbook version, a 3D printer that heats, prints, pauses for a new spool
+   and finishes, and ignores the button when it should.
+2. `state/before.py`: the agent loop we start from, a `status` string and an `if` in every method,
+   with three bugs.
+3. `state/tools.py`: the tools: a small workshop with orders, refunds (with idempotency keys) and an outbox.
+4. `state/actions.py`: `Think`, `ToolCall` and `Finish`, and two planners that stand in for the model.
+5. `state/states.py`: `State` and the four states. `Working` holds the step budget for the two that
+   do work; `WaitingForHuman` holds the one action it's waiting on; `Done` refuses everything.
+6. `state/agent.py`: `AgentRun`, the context: events in, transitions out, subscribers, and a JSON
+   snapshot to restore from after a restart.
+7. `state/table.py`: the same lifecycle as a transition table: checked, drawn as Mermaid, and a
+   tiny machine that runs on the table alone.
+8. `state/demo.py`: five stories through the state machine, the same stories through `before.py`,
+   and a restart in the middle of one.
+9. `tests/test_state.py`: every state against every event, the table checked against the classes,
+   each state's rules, snapshots, and the characterisation tests that found three bugs in `before.py`.

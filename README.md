@@ -19,6 +19,9 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 11 | Facade and Proxy | `facade_proxy/` | [Facade and Proxy, or how to put one object in front of a lot of trouble](https://prashantupadhyay.com/blog/facade-and-proxy-python/) |
 | 12 | Builder | `builder/` | [Builder, or how to stop passing fourteen arguments in the right order](https://prashantupadhyay.com/blog/builder-pattern-python/) |
 | 13 | Singleton | `singleton/` | [Singleton, or why you mostly don't want one](https://prashantupadhyay.com/blog/singleton-pattern-python/) |
+| 14 | The other eight: Bridge, Flyweight, Prototype, Iterator, Mediator, Memento, Visitor, Interpreter | `remaining/` | [The other eight, briefly, or the patterns you already use without the names](https://prashantupadhyay.com/blog/remaining-gof-patterns-python/) |
+
+That's the whole series: with part 14, all 23 Gang of Four patterns have a folder here.
 
 ## Run it
 
@@ -38,8 +41,9 @@ python -m composite.demo       # a lesson-planning team of agents and tools, run
 python -m facade_proxy.demo    # one-call RAG answers, a lazy, rate-limited model, and a burst of eight
 python -m builder.demo         # chat requests built step by step and checked once, a prompt trimmed to a budget
 python -m singleton.demo       # five singleton bugs (keys, races, leaks, fork, event loops), then the fixes
+python -m remaining.demo       # the other eight, one short run each (or name one: remaining.demo mediator)
 python -m pip install pytest   # once
-python -m pytest -q            # 949 tests
+python -m pytest -q            # 1031 tests
 ```
 
 ## Part 1: Strategy
@@ -283,6 +287,7 @@ budget. Read the files in this order:
 10. `tests/test_builder.py`: steps and combinations, "anything the provider would refuse, `build()`
     refuses first", copies and the shared-builder trap, the trimming order, and the
     characterisation tests that found four bugs in `before.py`.
+
 ## Part 13: Singleton
 
 Why you mostly don't want a Singleton in Python, and what to use instead. A multi-tenant support
@@ -307,3 +312,28 @@ as a value, a composition root, contextvars and a lifespan. Read the files in th
 10. `singleton/demo.py`: an end-to-end run, bugs first, then fixes.
 11. `tests/test_singleton.py`: the classic shapes' quirks, characterisation tests for the five bugs,
     threaded and forked tests for the fixes, and an autouse fixture that leaves no singleton behind.
+
+## Part 14: the other eight
+
+The eight Gang of Four patterns the series hadn't covered, briefly, one module each, with a small
+AI-flavoured example and the old version it replaces at the bottom of each file. Read the files in this order:
+
+1. `remaining/bridge.py`: two model providers and three transports (HTTP, in-process, a recorded
+   cassette for tests): five classes instead of six, and a cassette keyed on the whole payload.
+2. `remaining/flyweight.py`: one frozen `Token` per distinct word, shared by every chunk of an index,
+   and what goes wrong when shared objects can still be changed.
+3. `remaining/prototype.py`: a configured support agent copied per conversation, with `deepcopy` and a
+   memo that shares the client, and frozen eval cases copied with `dataclasses.replace`.
+4. `remaining/iterator.py`: a paginated document API walked by a class, then by a generator; an
+   iterable that can be walked twice; lazy batches; and a token stream that closes when you stop early.
+5. `remaining/mediator.py`: a planner, a researcher, a writer and a critic that only know the room,
+   which routes their messages, keeps the transcript and stops a loop at a turn limit.
+6. `remaining/memento.py`: an agent's conversation saved before a risky step, rolled back after a dead
+   end, and restored from JSON after a restart.
+7. `remaining/visitor.py`: a help-centre page as a tree, with visitors for Markdown and retrieval chunks,
+   then the same idea with `functools.singledispatch` and `match`.
+8. `remaining/interpreter.py`: a small filter language for retrieval metadata: a parser, one class per
+   rule, the tenant rule wrapped round the user's tree, and a second interpretation for a vector store.
+9. `remaining/demo.py`: one short run per pattern.
+10. `tests/test_remaining.py`: a few tests per pattern (its promise, its trap) and the characterisation
+    tests for the eight old versions.

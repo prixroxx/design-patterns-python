@@ -17,6 +17,7 @@ on PrashantUpadhyay.com. One folder per pattern, plain Python 3.10+, no dependen
 | 9 | State | `state/` | [State, or how to stop a cancelled agent run from refunding anyone](https://prashantupadhyay.com/blog/state-pattern-python/) |
 | 10 | Composite | `composite/` | [Composite, or how to treat a team of agents like a single tool](https://prashantupadhyay.com/blog/composite-pattern-python/) |
 | 11 | Facade and Proxy | `facade_proxy/` | [Facade and Proxy, or how to put one object in front of a lot of trouble](https://prashantupadhyay.com/blog/facade-and-proxy-python/) |
+| 12 | Builder | `builder/` | [Builder, or how to stop passing fourteen arguments in the right order](https://prashantupadhyay.com/blog/builder-pattern-python/) |
 
 ## Run it
 
@@ -34,8 +35,9 @@ python -m template_method.demo # three evals on one harness, the old scripts, th
 python -m state.demo           # an agent run's lifecycle: five stories, a late yes refused, a restart
 python -m composite.demo       # a lesson-planning team of agents and tools, run, priced and listed as one
 python -m facade_proxy.demo    # one-call RAG answers, a lazy, rate-limited model, and a burst of eight
+python -m builder.demo         # chat requests built step by step and checked once, a prompt trimmed to a budget
 python -m pip install pytest   # once
-python -m pytest -q            # 740 tests
+python -m pytest -q            # 859 tests
 ```
 
 ## Part 1: Strategy
@@ -256,3 +258,26 @@ stand-in that makes it on first use and keeps the whole process under the provid
 9. `tests/test_facade_proxy.py`: the facade's tenant guarantee, substitutability of the proxy,
    a threaded test that the model is made once, bucket sizing against the provider's limit, and the
    characterisation tests that found three bugs in `before.py`.
+
+## Part 12: Builder
+
+Chat requests to a model provider, built one named step at a time and checked as a whole before
+anything is sent, and the retrieval prompt inside them, built from sections to fit a token
+budget. Read the files in this order:
+
+1. `builder/classic.py`: the textbook version, one toy elephant design turned into a print plate
+   and into an assembly card for a four-year-old, by two builders and the same director.
+2. `builder/before.py`: a request class whose constructor grew to fourteen arguments, with four bugs.
+3. `builder/provider.py`: a fake provider that checks payloads like a real one (one problem at a
+   time, at send time), its three models, a scripted model, and a client with timeouts and retries.
+4. `builder/request.py`: the product, `ChatRequest`, frozen all the way down, and its JSON.
+5. `builder/builder.py`: `RequestBuilder`: steps that check their own argument, and `build()`,
+   which checks the combinations and reports every problem at once.
+6. `builder/presets.py`: the director's job as functions that hand back a fresh, configured builder.
+7. `builder/prompt.py`: `PromptBuilder`: sections in any order, a prompt that fits a token budget out,
+   with a log of what was trimmed.
+8. `builder/pythonic.py`: keyword-only frozen dataclasses and `dataclasses.replace()`, before you need a builder.
+9. `builder/demo.py`: an end-to-end run, then the same jobs through `before.py`.
+10. `tests/test_builder.py`: steps and combinations, "anything the provider would refuse, `build()`
+    refuses first", copies and the shared-builder trap, the trimming order, and the
+    characterisation tests that found four bugs in `before.py`.
